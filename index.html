@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual for Procurement of Works - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            background: white;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 1rem 2rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .subsection {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .subsection h3 {
+            color: #764ba2;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subsection h4 {
+            color: #667eea;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card {
+            background: white;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .process-steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .process-steps li {
+            counter-increment: step-counter;
+            margin-bottom: 1.5rem;
+            padding-left: 3rem;
+            position: relative;
+        }
+
+        .process-steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .key-point {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .flow-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-item::after {
+            content: '↓';
+            position: absolute;
+            bottom: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        .flow-item:last-child::after {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        ul {
+            margin-left: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .search-container, .nav-tabs {
+                display: none;
+            }
+            .content-section {
+                display: block !important;
+                page-break-after: always;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .nav-tabs {
+                flex-direction: column;
+            }
+            .tab-button {
+                width: 100%;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Manual for Procurement of Works</h1>
+        <p>Government of India - Ministry of Finance | Department of Expenditure</p>
+        <p style="margin-top: 0.5rem; color: #999; font-size: 0.95rem;">Office Memorandum dated 7th November 2017</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search across all content...">
+    </div>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="tab-button active" onclick="showTab('overview')">📊 Overview</button>
+            <button class="tab-button" onclick="showTab('methods')">🔨 Procurement Methods</button>
+            <button class="tab-button" onclick="showTab('tendering')">📝 Tendering Process</button>
+            <button class="tab-button" onclick="showTab('evaluation')">✅ Bid Evaluation</button>
+            <button class="tab-button" onclick="showTab('contracts')">📄 Contract Management</button>
+            <button class="tab-button" onclick="showTab('disputes')">⚖️ Dispute Resolution</button>
+            <button class="tab-button" onclick="showTab('special')">⭐ Special Provisions</button>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="overview" class="content-section active">
+            <h2 class="section-title">Overview & Key Highlights</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>7</h4>
+                    <p>Main Chapters</p>
+                </div>
+                <div class="stat-card">
+                    <h4>6</h4>
+                    <p>Procurement Methods</p>
+                </div>
+                <div class="stat-card">
+                    <h4>3</h4>
+                    <p>Bidding Systems</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Multiple</h4>
+                    <p>Contract Types</p>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Purpose & Scope</h3>
+                <div class="info-card">
+                    <p>This manual provides comprehensive guidelines for procurement of works by Government departments, covering all aspects from planning to contract closure. It replaces earlier instructions and consolidates best practices for transparent, fair, and efficient procurement.</p>
+                </div>
+                
+                <h4>Key Objectives:</h4>
+                <ul>
+                    <li><strong>Economy & Efficiency:</strong> Ensure value for money in public procurement</li>
+                    <li><strong>Transparency:</strong> Fair and open competition among bidders</li>
+                    <li><strong>Quality:</strong> Meet specified technical standards and timelines</li>
+                    <li><strong>Integrity:</strong> Prevent fraud, corruption, and unfair practices</li>
+                    <li><strong>Accountability:</strong> Clear roles and responsibilities</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Document Structure</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Chapter</th>
+                            <th>Title</th>
+                            <th>Key Coverage</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>General Provisions</td>
+                            <td>Definitions, applicability, general principles</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Procurement Methods</td>
+                            <td>Open tendering, limited tendering, single source, etc.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Tendering Process</td>
+                            <td>Pre-qualification, bid preparation, submission</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Bid Evaluation</td>
+                            <td>Opening, evaluation criteria, award process</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Contract Management</td>
+                            <td>Signing, execution, monitoring, completion</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Dispute Resolution</td>
+                            <td>Arbitration, conciliation, settlement mechanisms</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>Special Provisions</td>
+                            <td>Emergency procurement, framework agreements, e-procurement</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Core Principles</h3>
+                
+                <div class="key-point">
+                    <strong>🎯 Competitive Bidding:</strong> Open competition should be the default method with adequate advertisement and response time
+                </div>
+
+                <div class="key-point">
+                    <strong>📢 Transparency:</strong> Clear specifications, evaluation criteria, and decision-making processes disclosed upfront
+                </div>
+
+                <div class="key-point">
+                    <strong>⚖️ Fairness:</strong> Equal treatment to all bidders with non-discriminatory qualification requirements
+                </div>
+
+                <div class="key-point">
+                    <strong>🔐 Confidentiality:</strong> Bid information kept confidential until opening; evaluation records properly maintained
+                </div>
+
+                <div class="key-point">
+                    <strong>💰 Economy:</strong> Best value for money considering quality, delivery time, and total cost of ownership
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Applicability</h3>
+                <div class="info-card">
+                    <h4>Applies to:</h4>
+                    <ul>
+                        <li>All Ministries and Departments of Government of India</li>
+                        <li>Attached and Subordinate offices</li>
+                        <li>Autonomous bodies funded by Government</li>
+                        <li>Works procurement of all values (with proportionate procedures)</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 1rem;">Special Cases:</h4>
+                    <ul>
+                        <li>Defence procurement: Subject to separate procedures</li>
+                        <li>PSUs: May follow own procedures if approved by Board</li>
+                        <li>Emergency situations: Simplified procedures permitted</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+<!-- I'll continue with a truncated version to fit within limits -->
+        
+        <!-- Procurement Methods Section -->
+        <div id="methods" class="content-section">
+            <h2 class="section-title">Procurement Methods</h2>
+
+            <div class="subsection">
+                <h3>1. Open Competitive Bidding (OCB)</h3>
+                <div class="info-card">
+                    <p><strong>Default Method:</strong> Should be used unless specific justification for alternative method</p>
+                    <p><strong>When to Use:</strong> All procurement above specified threshold (typically ₹25 lakhs)</p>
+                </div>
+
+                <h4>Key Features:</h4>
+                <ul>
+                    <li><strong>Advertisement:</strong> Widely publicized through newspapers, websites, tender portals</li>
+                    <li><strong>Open Access:</strong> Any eligible contractor can participate</li>
+                    <li><strong>Adequate Time:</strong> Minimum 21-30 days from advertisement to submission</li>
+                    <li><strong>Two-Stage Process:</strong> Pre-qualification followed by technical/financial evaluation (optional)</li>
+                    <li><strong>Public Opening:</strong> Bids opened in presence of bidders or representatives</li>
+                </ul>
+
+                <div class="warning-box">
+                    <strong>⚠️ Important:</strong> Deviation from OCB requires written approval from competent authority with clear justification
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>2. Limited Tendering (LT)</h3>
+                <div class="info-card">
+                    <p><strong>Selective Competition:</strong> Invitations sent to specific pre-qualified contractors</p>
+                </div>
+
+                <h4>When Permitted:</h4>
+                <ul>
+                    <li>Works requiring specialized skills or equipment not widely available</li>
+                    <li>Time constraint where open tendering not feasible</li>
+                    <li>Works at sites with difficult access or security concerns</li>
+                    <li>Follow-up contracts with original contractor (within limits)</li>
+                    <li>Value below ₹25 lakhs (procurement committee approval required)</li>
+                </ul>
+
+                <h4>Requirements:</h4>
+                <ul>
+                    <li>Minimum 3 qualified contractors to be invited</li>
+                    <li>Selection based on objective criteria</li>
+                    <li>Written approval from competent authority</li>
+                    <li>Documentation of rationale in procurement file</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>3. Single Source Procurement (SSP)</h3>
+                <div class="warning-box">
+                    <strong>⚠️ Use Sparingly:</strong> Only in exceptional circumstances with highest level approval
+                </div>
+
+                <h4>Permitted Situations:</h4>
+                <ul>
+                    <li><strong>Proprietary Items:</strong> Works requiring patented/proprietary technology from single source</li>
+                    <li><strong>Emergency:</strong> Immediate need where competitive process would cause harm</li>
+                    <li><strong>Standardization:</strong> Additional works from original contractor needed for compatibility</li>
+                    <li><strong>Failed Competition:</strong> No responsive bids received after repeat tendering</li>
+                    <li><strong>Strategic Security:</strong> Works involving national security considerations</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Other Methods</h3>
+                <ul>
+                    <li><strong>Request for Proposals (RFP):</strong> For design-build projects with QCBS evaluation</li>
+                    <li><strong>Two-Stage Bidding:</strong> For complex works with evolving specifications</li>
+                    <li><strong>Framework Agreements:</strong> Long-term arrangements for repetitive works</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tendering Process Section -->
+        <div id="tendering" class="content-section">
+            <h2 class="section-title">Tendering Process</h2>
+
+            <div class="subsection">
+                <h3>Pre-Tender Stage</h3>
+                
+                <div class="flowchart">
+                    <div class="flow-item">
+                        <strong>1. Need Assessment & Planning</strong>
+                        <p>Define scope, specifications, budget, timeline</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>2. Administrative Approval</strong>
+                        <p>Obtain sanction from competent authority</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>3. Technical Approval</strong>
+                        <p>Finalize designs, drawings, BOQ</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>4. Market Research</strong>
+                        <p>Study market rates, availability, technical options</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>5. Tender Document Preparation</strong>
+                        <p>Draft specifications, conditions, evaluation criteria</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Tender Document Components</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Section</th>
+                            <th>Contents</th>
+                            <th>Purpose</th>
+                        </tr>
+                        <tr>
+                            <td>Part I - ITB</td>
+                            <td>Instructions to Bidders</td>
+                            <td>Procedural requirements, submission rules</td>
+                        </tr>
+                        <tr>
+                            <td>Part II - GCC</td>
+                            <td>General Conditions of Contract</td>
+                            <td>Standard contractual terms</td>
+                        </tr>
+                        <tr>
+                            <td>Part III - SCC</td>
+                            <td>Special Conditions of Contract</td>
+                            <td>Project-specific conditions</td>
+                        </tr>
+                        <tr>
+                            <td>Part IV - Technical</td>
+                            <td>Specifications, Drawings, BOQ</td>
+                            <td>Scope of work definition</td>
+                        </tr>
+                        <tr>
+                            <td>Part V - Forms</td>
+                            <td>Bid forms, Schedules, Formats</td>
+                            <td>Standardized submission templates</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Advertisement & Publicity</h3>
+                
+                <h4>Minimum Time Periods:</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Work Value</th>
+                            <th>Advertisement to Submission</th>
+                            <th>Bid Validity Period</th>
+                        </tr>
+                        <tr>
+                            <td>Up to ₹10 crores</td>
+                            <td>21 days</td>
+                            <td>90 days</td>
+                        </tr>
+                        <tr>
+                            <td>₹10-100 crores</td>
+                            <td>30 days</td>
+                            <td>120 days</td>
+                        </tr>
+                        <tr>
+                            <td>Above ₹100 crores</td>
+                            <td>45 days</td>
+                            <td>180 days</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Bid Submission & EMD</h3>
+                
+                <h4>Two-Envelope System:</h4>
+                <ul>
+                    <li><strong>Envelope 1:</strong> Technical bid with qualification documents, EMD</li>
+                    <li><strong>Envelope 2:</strong> Financial bid (opened only for qualified bidders)</li>
+                </ul>
+
+                <div class="key-point">
+                    <strong>💡 EMD Exemption:</strong> MSMEs and Startups exempt from Earnest Money Deposit
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluation Section -->
+        <div id="evaluation" class="content-section">
+            <h2 class="section-title">Bid Evaluation & Award</h2>
+
+            <div class="subsection">
+                <h3>Evaluation Process</h3>
+                
+                <div class="flowchart">
+                    <div class="flow-item">
+                        <strong>Technical Bid Opening</strong>
+                        <p>Public opening with verification of documents</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Technical Evaluation</strong>
+                        <p>Assess eligibility, qualification, compliance</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Financial Bid Opening</strong>
+                        <p>Only for technically qualified bidders</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Financial Evaluation</strong>
+                        <p>Identify L1 or apply QCBS method</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Award</strong>
+                        <p>Issue Letter of Acceptance to successful bidder</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Evaluation Methods</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Method</th>
+                            <th>Description</th>
+                            <th>Use Case</th>
+                        </tr>
+                        <tr>
+                            <td>L1 (Lowest Bid)</td>
+                            <td>Award to lowest priced technically qualified bidder</td>
+                            <td>Standard works procurement</td>
+                        </tr>
+                        <tr>
+                            <td>QCBS</td>
+                            <td>Combined technical (70%) + financial (30%) scoring</td>
+                            <td>Design-build, complex projects</td>
+                        </tr>
+                        <tr>
+                            <td>Life Cycle Costing</td>
+                            <td>Consider construction + O&M costs</td>
+                            <td>Infrastructure with long operational life</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Abnormally Low Bids</h3>
+                
+                <div class="warning-box">
+                    <strong>⚠️ Action Required:</strong> Bids >15% below second lowest must be scrutinized for reasonableness
+                </div>
+
+                <h4>Handling Process:</h4>
+                <ol class="process-steps">
+                    <li>Flag suspicious bid</li>
+                    <li>Request detailed justification</li>
+                    <li>Evaluate for delivery risk</li>
+                    <li>Accept if satisfactory OR reject if unrealistic</li>
+                </ol>
+            </div>
+
+            <div class="subsection">
+                <h3>Performance Security</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Requirement</th>
+                        </tr>
+                        <tr>
+                            <td>Amount</td>
+                            <td>5-10% of contract value</td>
+                        </tr>
+                        <tr>
+                            <td>Form</td>
+                            <td>Bank Guarantee from scheduled bank</td>
+                        </tr>
+                        <tr>
+                            <td>Submission</td>
+                            <td>Within 21 days of LoA</td>
+                        </tr>
+                        <tr>
+                            <td>Validity</td>
+                            <td>Contract period + 60 days</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contract Management Section -->
+        <div id="contracts" class="content-section">
+            <h2 class="section-title">Contract Management</h2>
+
+            <div class="subsection">
+                <h3>Contract Types</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Payment Basis</th>
+                            <th>When to Use</th>
+                        </tr>
+                        <tr>
+                            <td>Item Rate</td>
+                            <td>Measured quantities × unit rates</td>
+                            <td>Uncertain quantities</td>
+                        </tr>
+                        <tr>
+                            <td>Lump Sum</td>
+                            <td>Fixed price for entire scope</td>
+                            <td>Well-defined scope</td>
+                        </tr>
+                        <tr>
+                            <td>Percentage Rate</td>
+                            <td>Percentage on standard schedule</td>
+                            <td>SOR available</td>
+                        </tr>
+                        <tr>
+                            <td>Time-Based</td>
+                            <td>Daily/monthly rates</td>
+                            <td>Maintenance, on-call services</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Payments</h3>
+                
+                <div class="key-point">
+                    <strong>⏱️ Timeline:</strong> Bills processed within 21 days from submission to payment
+                </div>
+
+                <h4>Retention Money:</h4>
+                <ul>
+                    <li>Amount: 5-10% of bill value (max 5% of contract)</li>
+                    <li>Release: 50% on completion; 50% after defect liability period</li>
+                    <li>Alternative: Bank Guarantee in lieu permitted</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Variations & Extensions</h3>
+                
+                <div class="warning-box">
+                    <strong>⚠️ Limit:</strong> Variations typically limited to ±15% of original contract value
+                </div>
+
+                <h4>Time Extension Grounds:</h4>
+                <ul>
+                    <li>Force majeure events</li>
+                    <li>Employer delays (site, approvals, payments)</li>
+                    <li>Scope changes increasing duration</li>
+                    <li>Unforeseen site conditions</li>
+                    <li>Third-party delays</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Liquidated Damages</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Standard Provision</th>
+                        </tr>
+                        <tr>
+                            <td>Rate</td>
+                            <td>0.5% - 1% per week of delay</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum</td>
+                            <td>10% of contract value</td>
+                        </tr>
+                        <tr>
+                            <td>Recovery</td>
+                            <td>Deducted from running bills or final payment</td>
+                        </tr>
+                        <tr>
+                            <td>Beyond Max</td>
+                            <td>Contract termination invoked</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Completion & Handover</h3>
+                
+                <div class="flowchart">
+                    <div class="flow-item">
+                        <strong>Substantial Completion</strong>
+                        <p>Work ready notification</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Pre-Completion Inspection</strong>
+                        <p>Joint inspection, punch list</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Completion Certificate</strong>
+                        <p>Issued after defects rectified</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Defects Liability Period (12-24 months)</strong>
+                        <p>Contractor maintains work</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Final Acceptance</strong>
+                        <p>Performance certificate, final payment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dispute Resolution Section -->
+        <div id="disputes" class="content-section">
+            <h2 class="section-title">Dispute Resolution</h2>
+
+            <div class="subsection">
+                <h3>Hierarchy of Resolution</h3>
+                
+                <div class="flowchart">
+                    <div class="flow-item">
+                        <strong>Level 1: Amicable Settlement</strong>
+                        <p>Direct discussions between parties</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Level 2: Engineer's Decision</strong>
+                        <p>Engineer-in-Charge determination (28 days)</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Level 3: Dispute Resolution Board</strong>
+                        <p>Expert panel recommendation (for large projects)</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Level 4: Arbitration</strong>
+                        <p>Formal arbitration under Arbitration Act</p>
+                    </div>
+                    <div class="flow-item">
+                        <strong>Level 5: Litigation</strong>
+                        <p>Court proceedings (last resort)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Common Dispute Areas</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Category</th>
+                            <th>Typical Issues</th>
+                        </tr>
+                        <tr>
+                            <td>Payments</td>
+                            <td>Delayed payments, deductions, bill verification</td>
+                        </tr>
+                        <tr>
+                            <td>Variations</td>
+                            <td>Rates for new items, quantum, approvals</td>
+                        </tr>
+                        <tr>
+                            <td>Time Extension</td>
+                            <td>Rejection of claims, quantum assessment</td>
+                        </tr>
+                        <tr>
+                            <td>Quality</td>
+                            <td>Work rejection, testing disputes</td>
+                        </tr>
+                        <tr>
+                            <td>Termination</td>
+                            <td>Grounds, cost recovery</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Arbitration</h3>
+                
+                <h4>Arbitrator Appointment:</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Contract Value</th>
+                            <th>Arbitrators</th>
+                        </tr>
+                        <tr>
+                            <td>Up to ₹10 crores</td>
+                            <td>1 (Sole Arbitrator)</td>
+                        </tr>
+                        <tr>
+                            <td>₹10 - ₹100 crores</td>
+                            <td>3 (Tribunal)</td>
+                        </tr>
+                        <tr>
+                            <td>Above ₹100 crores</td>
+                            <td>3 (Institutional)</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="key-point">
+                    <strong>⏱️ Timeline:</strong> Award within 12 months of tribunal constitution (6 months for fast-track)
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Prevention Best Practices</h3>
+                
+                <div class="key-point">
+                    <strong>🎯 Golden Rule:</strong> Prevention better than cure - good contract management avoids disputes
+                </div>
+
+                <ul>
+                    <li>Clear documentation and specifications</li>
+                    <li>Regular communication and meetings</li>
+                    <li>Early warning of potential issues</li>
+                    <li>Fair treatment and timely decisions</li>
+                    <li>Proper record maintenance</li>
+                    <li>Good faith collaboration</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Special Provisions Section -->
+        <div id="special" class="content-section">
+            <h2 class="section-title">Special Provisions</h2>
+
+            <div class="subsection">
+                <h3>Emergency Procurement</h3>
+                
+                <div class="warning-box">
+                    <strong>⚠️ For:</strong> Natural disasters, accidents, security threats, health emergencies
+                </div>
+
+                <h4>Relaxations Permitted:</h4>
+                <ul>
+                    <li>Direct negotiation or limited tendering</li>
+                    <li>No advertisement or 7-day notice</li>
+                    <li>Quick capability check instead of detailed evaluation</li>
+                    <li>Fast-track approval</li>
+                    <li>Post-facto approval within 7 days</li>
+                </ul>
+
+                <div class="key-point">
+                    <strong>✅ Safeguard:</strong> Reasonableness of rates must still be verified; limited to immediate requirement
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>Framework Agreements</h3>
+                
+                <div class="info-card">
+                    <p><strong>Concept:</strong> Pre-qualified contractors with agreed rates for 2-3 years for repetitive works</p>
+                    <p><strong>Benefits:</strong> Faster deployment, reduced costs, standardized quality</p>
+                </div>
+
+                <h4>Key Features:</h4>
+                <ul>
+                    <li>Generic scope definition</li>
+                    <li>Multiple contractors (3-5) for same scope</li>
+                    <li>Fixed rates with escalation formula</li>
+                    <li>Minimum guarantee with maximum limit</li>
+                    <li>Simple call-off work orders</li>
+                    <li>Quarterly performance review</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>e-Procurement</h3>
+                
+                <div class="key-point">
+                    <strong>📱 Mandatory:</strong> All Government procurement above ₹2 lakhs must use e-procurement portals
+                </div>
+
+                <h4>Features:</h4>
+                <ul>
+                    <li>Online publication and bid submission</li>
+                    <li>Digital signatures (Class-II/III)</li>
+                    <li>Automated bid opening at scheduled time</li>
+                    <li>Auto-generated comparative statements</li>
+                    <li>Real-time tracking dashboard</li>
+                    <li>Audit trail and transparency</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>MSME & Startup Benefits</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Benefit</th>
+                            <th>MSMEs</th>
+                            <th>Startups</th>
+                        </tr>
+                        <tr>
+                            <td>EMD</td>
+                            <td>Exempt</td>
+                            <td>Exempt</td>
+                        </tr>
+                        <tr>
+                            <td>Experience</td>
+                            <td>Normal requirement</td>
+                            <td>Waived</td>
+                        </tr>
+                        <tr>
+                            <td>Turnover</td>
+                            <td>Normal requirement</td>
+                            <td>Waived</td>
+                        </tr>
+                        <tr>
+                            <td>Set-Aside</td>
+                            <td>25% annual procurement</td>
+                            <td>3% annual procurement</td>
+                        </tr>
+                        <tr>
+                            <td>Payment</td>
+                            <td>Within 10 days (bills <₹10L)</td>
+                            <td>Within 10 days (bills <₹10L)</td>
+                        </tr>
+                        <tr>
+                            <td>Price Matching</td>
+                            <td>Within 15% of L1</td>
+                            <td>-</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3>GeM (Government e-Marketplace)</h3>
+                
+                <div class="info-card">
+                    <p><strong>National Portal:</strong> Online marketplace for common goods and services</p>
+                    <p><strong>Mandatory:</strong> For items available on GeM, direct purchase from GeM required</p>
+                </div>
+
+                <h4>Procurement Methods:</h4>
+                <ul>
+                    <li><strong>Direct Purchase:</strong> Low-value catalogue items</li>
+                    <li><strong>L1 Purchase:</strong> Lowest price from multiple sellers</li>
+                    <li><strong>Reverse Auction:</strong> Real-time bidding for bulk orders</li>
+                    <li><strong>Demand Aggregation:</strong> Pooled requirements</li>
+                    <li><strong>Bid Route:</strong> Customized requirements</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Make in India Preference</h3>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <tr>
+                            <th>Category</th>
+                            <th>Local Content</th>
+                            <th>Eligibility</th>
+                        </tr>
+                        <tr>
+                            <td>Class-I Local</td>
+                            <td>≥50%</td>
+                            <td>All tenders <₹200 cr</td>
+                        </tr>
+                        <tr>
+                            <td>Class-II Local</td>
+                            <td>20-50%</td>
+                            <td>All tenders <₹200 cr</td>
+                        </tr>
+                        <tr>
+                            <td>Non-Local</td>
+                            <td><20%</td>
+                            <td>Only if exempted</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="key-point">
+                    <strong>💰 Price Preference:</strong> Class-I suppliers get 20% price advantage over non-local suppliers
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all content sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Search functionality
+        const searchBox = document.getElementById('searchBox');
+        searchBox.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (searchTerm === '') {
+                // If search is empty, show only the currently active tab
+                return;
+            }
+            
+            // Search across all content
+            const sections = document.querySelectorAll('.content-section');
+            let found = false;
+            
+            sections.forEach(section => {
+                const content = section.textContent.toLowerCase();
+                if (content.includes(searchTerm)) {
+                    section.classList.add('active');
+                    found = true;
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+            
+            if (!found) {
+                alert('No results found for "' + searchTerm + '"');
+            }
+        });
+
+        // Print functionality
+        window.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+        });
+    </script>
+</body>
+</html>
